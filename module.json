@@ -1,11 +1,11 @@
 {
     "disableAutoUpdate": false,
     "name": "Memeslash-master",
-    "version": "2.0",
-    "author": "melaxrinos199291",
+    "version": "2.1",
+    "author": "ballzyxx",
     "description": "Projectile multi-hit helper for private-server testing.",
     "servers": [
-        "https://cdn.jsdelivr.net/gh/melaxrinos199291/memeslash@main/"
+        "https://cdn.jsdelivr.net/gh/ballzyxx/memeslash@main/"
     ],
     "options": {
         "cliName": "Memeslash",
