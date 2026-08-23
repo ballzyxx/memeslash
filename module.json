@@ -1,7 +1,7 @@
 {
     "disableAutoUpdate": false,
     "name": "Memeslash-master",
-    "version": "2.1",
+    "version": "2.0",
     "author": "ballzyxx",
     "description": "Projectile multi-hit helper for private-server testing.",
     "servers": [
