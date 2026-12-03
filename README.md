@@ -20,7 +20,7 @@ If you can't find it for some reason, just search for C_HIT_USER_PROJECTILE.1.de
 // 
 // !pes <tick> <iterations> -> Projectile exploit will send at most <iterations> packets every <tick> milliseconds. 
 //                             Increase <tick> and/or decrease <iterations> if you're getting kicked from EU.
-//                             Default is 50 | 2.
+//                             Default is 10 | 50.
 //
 // Happy hunting!
 ```

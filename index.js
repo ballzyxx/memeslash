@@ -2,14 +2,15 @@
 // !peall                   -> Make projectile exploit target all entities in your render range.
 // !shiftpos <units>        -> Shift your vertical position by <units> units. 
 // !pes <tick> <iterations> -> Projectile exploit will send at most <iterations> packets every <tick> milliseconds. 
-//                             Default is 50 | 2.
+//                             Default is 10 | 50.
 
 module.exports = function ProjectileExploit(mod) {
 	
 	let enabled = true
 	let targetAll = true
 	let shiftpos = 0
-	let cid = null
+	// Known right away after a reload in game; S_LOGIN updates it on the next login.
+	let cid = (mod.game && mod.game.me && mod.game.me.gameId) || null
 	
 	let packets = []
 	let targets = []
@@ -34,25 +35,40 @@ module.exports = function ProjectileExploit(mod) {
 	})
 	
 	mod.command.add('shiftpos', (offset) => {
-		shiftpos = parseFloat(offset)
+		const value = Number(offset)
+		if (offset === undefined || offset === '' || !Number.isFinite(value)) {
+			mod.command.message(`ShiftPos is ${shiftpos}. Usage: !shiftpos <units> (a number, 0 = off)`)
+			return
+		}
+		shiftpos = value
 		mod.command.message('ShiftPos set to '+(shiftpos)+'.')
 	})
 	
 	mod.command.add('pes', (newTick, newIterations) => {
-		timerTick = parseInt(newTick)
-		timerIterations = parseInt(newIterations)
+		const tick = Number(newTick)
+		const iterations = Number(newIterations)
+		if (!Number.isInteger(tick) || tick < 1 || !Number.isInteger(iterations) || iterations < 1) {
+			mod.command.message(`Now every ${timerTick} ms, ${timerIterations} times. Usage: !pes <tick ms> <iterations> (whole numbers, 1 or more)`)
+			return
+		}
+		timerTick = tick
+		timerIterations = iterations
 		enabled = true
 		mod.command.message(`Now repeating every ${timerTick} ms, ${timerIterations} times`)
 	})
 	
+	function stopTimer() {
+		if (timeout !== null) {
+			mod.clearTimeout(timeout)
+			timeout = null
+		}
+	}
+
 	mod.hook('S_LOGIN', '*', (event) => {
 		cid = event.gameId
 		targets = []
 		packets = []
-		if (timeout !== null) {
-			clearTimeout(timeout)
-			timeout = null
-		}
+		stopTimer()
 	})
 	
 	mod.hook('C_PLAYER_LOCATION', 5, (event) => {
@@ -84,7 +100,9 @@ module.exports = function ProjectileExploit(mod) {
 	})
 	
 	mod.hook('S_SPAWN_NPC', '*', (event) => {
-		targets.push(event.gameId)
+		// Merchants and other villagers can't be hit; skip them.
+		if (event.villager) return
+		if (!targets.some(t => t == event.gameId)) targets.push(event.gameId)
 	})
 	
 	mod.hook('S_DESPAWN_NPC', '*', (event) => {
@@ -94,12 +112,10 @@ module.exports = function ProjectileExploit(mod) {
 	mod.hook('S_LOAD_TOPO', 3, () => {
 		targets = []
 		packets = []
-		if (timeout !== null) {
-			clearTimeout(timeout)
-			timeout = null
-		}
+		stopTimer()
 	})
 	
+	// mod.setTimeout timers stop when the mod is unloaded; plain setTimeout kept sending.
 	function runTimer() {
 		let i = 0
 		let j = lastJ
@@ -115,16 +131,18 @@ module.exports = function ProjectileExploit(mod) {
 		lastJ = j
 		
 		if (timeout !== null && packets.length > 0) {
-			timeout = setTimeout(() => {
+			timeout = mod.setTimeout(() => {
 				runTimer()
 			}, timerTick)
+		} else {
+			timeout = null
 		}
 	}
 	
 	function addPacket(pkt) {
 		packets.push(pkt)
 		if (timeout === null) {
-			timeout = setTimeout(() => {
+			timeout = mod.setTimeout(() => {
 				runTimer()
 			}, timerTick)
 		}
@@ -133,12 +151,7 @@ module.exports = function ProjectileExploit(mod) {
 	function clearProjectile(projectileId) {
 		packets = packets.filter(p => p.id != projectileId)
 		
-		if (packets.length === 0) {
-			if (timeout !== null) {
-				clearTimeout(timeout)
-				timeout = null
-			}
-		}
+		if (packets.length === 0) stopTimer()
 	}
 	
 	mod.hook('S_START_USER_PROJECTILE', '*', (event) => {
@@ -185,4 +198,10 @@ module.exports = function ProjectileExploit(mod) {
 	mod.hook('S_END_USER_PROJECTILE', '*', (event) => {
 		clearProjectile(event.id)
 	})
+
+	this.destructor = () => {
+		stopTimer()
+		packets = []
+		targets = []
+	}
 }
