@@ -1,3 +1,4 @@
 module.config.json
 scripts/*
 !scripts/generate-manifest.js
+config.json

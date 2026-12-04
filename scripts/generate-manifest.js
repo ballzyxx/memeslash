@@ -10,7 +10,8 @@ const FILE_ENTRIES = [
     "index.js",
     "LICENSE",
     "README.md",
-    "module.json"
+    "module.json",
+    "settings_migrator.js"
 ];
 const DEFS = null;
 

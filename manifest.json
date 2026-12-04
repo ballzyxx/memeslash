@@ -1,8 +1,9 @@
 {
     "files": {
-        "index.js": "51a4663ae48803e68dd458e6489db1d81eb0b464098522c44f96aee94661c74b",
+        "index.js": "1f2ed3c68e4d978cae21b912aece2cf33d2d40a0546ab8d4a938845c98ee30de",
         "LICENSE": "af7cda8d531b4724a5cb4f9a630684ea04d7091666f445a02e2c55e9dda9fc39",
-        "README.md": "646c7e3e10e68adff7f881b8830a80ff5b31b4e710d1e89fb33ad8c0f68d1642",
-        "module.json": "33bf4df6d820467b407e766fec31f37462a4167b9d9f5439af73040b54758597"
+        "README.md": "e96991f12cd386c7cf2375162ac6c0ac0274e4a824e7c665752c26606d84ef57",
+        "module.json": "49ed3134aee42f3247388c2d793a56c4d1151b04c902c5da93b1f2247c36e12d",
+        "settings_migrator.js": "1f699ca407641655bc5eff7541991ac93a6ba6827193ff5c365a77c15905d432"
     }
 }

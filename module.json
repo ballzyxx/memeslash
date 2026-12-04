@@ -1,7 +1,7 @@
 {
     "disableAutoUpdate": false,
     "name": "Memeslash-master",
-    "version": "2.9",
+    "version": "3.0",
     "author": "ballzyxx",
     "description": "Projectile multi-hit helper for private-server testing.",
     "servers": [
@@ -9,6 +9,9 @@
     ],
     "options": {
         "cliName": "Memeslash",
-        "reloadable": true
+        "reloadable": true,
+        "settingsVersion": 1,
+        "settingsFile": "config.json",
+        "settingsMigrator": "settings_migrator.js"
     }
 }
